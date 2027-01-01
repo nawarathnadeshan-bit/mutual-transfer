@@ -57,4 +57,48 @@ describe("findMutualCycles", () => {
     ];
     expect(findMutualCycles(users, "a")).toEqual([]);
   });
+
+  it("returns an empty array when the user list is empty or the current user is missing", () => {
+    expect(findMutualCycles([], "a")).toEqual([]);
+    expect(findMutualCycles([user("b", "X", "Y")], "a")).toEqual([]);
+  });
+
+  it("ignores a user matching with themselves when current and expected hospitals match", () => {
+    expect(findMutualCycles([user("a", "X", "X")], "a")).toEqual([]);
+  });
+
+  it("returns an empty array when no cycle includes the current user", () => {
+    const users = [
+      user("a", "A", "B"),
+      user("b", "B", "C"),
+      user("c", "X", "Y"),
+      user("d", "Y", "X"),
+    ];
+    expect(findMutualCycles(users, "a")).toEqual([]);
+  });
+
+  it("returns multiple distinct cycles sorted deterministically", () => {
+    const users = [
+      user("a", "X", "Y"),
+      user("c", "Y", "Z"),
+      user("d", "Z", "X"),
+      user("b", "Y", "X"),
+    ];
+    expect(findMutualCycles(users, "a")).toEqual([
+      { memberIds: ["a", "b"], type: "direct" },
+      { memberIds: ["a", "c", "d"], type: "triangle" },
+    ]);
+  });
+
+  it("treats different users on the same hospital route as separate cycles", () => {
+    const users = [
+      user("a", "X", "Y"),
+      user("b1", "Y", "X"),
+      user("b2", "Y", "X"),
+    ];
+    expect(findMutualCycles(users, "a")).toEqual([
+      { memberIds: ["a", "b1"], type: "direct" },
+      { memberIds: ["a", "b2"], type: "direct" },
+    ]);
+  });
 });
