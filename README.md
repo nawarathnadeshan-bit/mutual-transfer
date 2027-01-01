@@ -14,7 +14,7 @@ npm run seed:dev-users
 npm run dev
 ```
 
-Production still uses Google sign-in. Dummy credentials are automatically disabled when `NODE_ENV=production`.
+Local development uses dummy profiles. On Vercel, dummy profiles can be enabled for Preview deployments by setting `AUTH_DEV_MODE=true` for the Preview environment. This setting is ignored in Production, which continues to use Google sign-in. Use a separate test MongoDB database for Preview deployments.
 
 ## Requirements
 

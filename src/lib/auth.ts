@@ -1,13 +1,14 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
+import { isDevAuthEnabled } from "./auth-mode";
 import { getDevProfile } from "./dev-profiles";
 
-const isDevelopment = process.env.NODE_ENV !== "production";
+const devAuthEnabled = isDevAuthEnabled();
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
-    ...(isDevelopment
+    ...(devAuthEnabled
       ? [
           Credentials({
             name: "Development profile",
@@ -32,7 +33,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/" },
   callbacks: {
     async jwt({ token, account, profile, user }) {
-      if (isDevelopment && user?.googleId) {
+      if (devAuthEnabled && user?.googleId) {
         token.googleId = user.googleId as string;
       } else if (account?.provider === "google" && profile?.sub) {
         token.googleId = profile.sub;

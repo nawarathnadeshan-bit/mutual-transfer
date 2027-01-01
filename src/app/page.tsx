@@ -1,7 +1,8 @@
 import { signIn } from "@/lib/auth";
+import { isDevAuthEnabled } from "@/lib/auth-mode";
 import { DEV_PROFILES } from "@/lib/dev-profiles";
 
-const isDevelopment = process.env.NODE_ENV !== "production";
+const devAuthEnabled = isDevAuthEnabled();
 
 export default function Home() {
   return (
@@ -20,7 +21,7 @@ export default function Home() {
           Development mode uses sample nurse profiles. No Google account or real user data is accessed.
         </p>
 
-        {isDevelopment ? (
+        {devAuthEnabled ? (
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {DEV_PROFILES.map((profile) => (
               <form
