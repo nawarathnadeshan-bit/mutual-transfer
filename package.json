@@ -12,6 +12,7 @@
     "seed:dev-users": "tsx scripts/seed-dev-users.ts"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.1.1",
     "dotenv": "^18.0.10",
     "mongoose": "^9.14.1",
     "next": "16.5.3",
