@@ -1,15 +1,40 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
+import Credentials from "next-auth/providers/credentials";
+import { getDevProfile } from "./dev-profiles";
+
+const isDevelopment = process.env.NODE_ENV !== "production";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  providers: [Google],
+  providers: [
+    ...(isDevelopment
+      ? [
+          Credentials({
+            name: "Development profile",
+            credentials: { profileId: { label: "Profile", type: "text" } },
+            async authorize(credentials) {
+              const profile = getDevProfile(String(credentials?.profileId ?? ""));
+              if (!profile) return null;
+
+              return {
+                id: profile.id,
+                googleId: profile.id,
+                name: profile.name,
+                email: profile.email,
+                image: profile.image,
+              };
+            },
+          }),
+        ]
+      : [Google]),
+  ],
   session: { strategy: "jwt" },
-  pages: {
-    signIn: "/",
-  },
+  pages: { signIn: "/" },
   callbacks: {
-    async jwt({ token, account, profile }) {
-      if (account?.provider === "google" && profile?.sub) {
+    async jwt({ token, account, profile, user }) {
+      if (isDevelopment && user?.googleId) {
+        token.googleId = user.googleId as string;
+      } else if (account?.provider === "google" && profile?.sub) {
         token.googleId = profile.sub;
       }
       return token;

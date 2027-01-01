@@ -1,6 +1,8 @@
-import "dotenv/config";
-import { connectToDatabase } from "../src/lib/mongodb";
-import { HospitalModel } from "../src/models/hospital";
+import dns from "node:dns";
+import dotenv from "dotenv";
+
+dotenv.config({ path: ".env.local" });
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 const hospitals = [
   { name: "National Hospital of Sri Lanka", district: "Colombo", province: "Western" },
@@ -18,6 +20,9 @@ const hospitals = [
 ];
 
 async function seedHospitals() {
+  const { connectToDatabase } = await import("../src/lib/mongodb");
+  const { HospitalModel } = await import("../src/models/hospital");
+
   await connectToDatabase();
 
   for (const hospital of hospitals) {

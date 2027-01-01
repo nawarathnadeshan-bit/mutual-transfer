@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mutual Transfer Finder
 
-## Getting Started
+A mobile-first Next.js application for Sri Lankan government nurses to find direct, triangle, and square mutual hospital transfers.
 
-First, run the development server:
+## Development authentication
+
+Local development uses dummy nurse profiles instead of Google OAuth or real user data. Select a profile on the landing page to start a local session.
+
+Before using dummy profiles, seed MongoDB:
 
 ```bash
+npm run seed:hospitals
+npm run seed:dev-users
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Production still uses Google sign-in. Dummy credentials are automatically disabled when `NODE_ENV=production`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Requirements
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Node.js 20 or newer
+- A MongoDB database (local MongoDB or MongoDB Atlas)
+- A Google Cloud OAuth 2.0 web application
 
-## Learn More
+## Local setup
 
-To learn more about Next.js, take a look at the following resources:
+1. Install dependencies:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm install
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. Copy `.env.example` to `.env.local` and fill in the values:
 
-## Deploy on Vercel
+   ```bash
+   MONGODB_URI=mongodb://127.0.0.1:27017/mutual-transfer
+   AUTH_SECRET=replace-with-a-long-random-string
+   AUTH_GOOGLE_ID=your-google-oauth-client-id
+   AUTH_GOOGLE_SECRET=your-google-oauth-client-secret
+   AUTH_DEV_MODE=true
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. Generate an Auth.js secret:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   npx auth secret
+   ```
+
+4. Seed data and start the application:
+
+   ```bash
+   npm run seed:hospitals
+   npm run seed:dev-users
+   npm run dev
+   ```
+
+Open `http://localhost:3000`.
+
+## Google OAuth setup
+
+Google OAuth is used only outside development mode.
+
+1. Create a project in Google Cloud Console.
+2. Configure the OAuth consent screen.
+3. Create an OAuth 2.0 Client ID with application type **Web application**.
+4. Add `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI.
+5. Put the client ID and secret in `.env.local`.
+
+For production, add `https://YOUR-DOMAIN/api/auth/callback/google` as another authorized redirect URI.
+
+## Scripts
+
+- `npm run dev` - Start Next.js in development mode
+- `npm run build` - Create a production build
+- `npm run lint` - Run ESLint
+- `npm test` - Run Vitest unit tests
+- `npm run seed:hospitals` - Seed or update sample Sri Lankan hospitals
+- `npm run seed:dev-users` - Seed sample nurse profiles for local development
+
+## MongoDB
+
+MongoDB Atlas is the recommended hosted option. Add the Atlas connection string to `MONGODB_URI` and allow your deployment IP address or use the appropriate network/VPC configuration.
+
+## Deployment
+
+Deploy the application to Vercel and configure these environment variables:
+
+- `MONGODB_URI`
+- `AUTH_SECRET`
+- `AUTH_GOOGLE_ID`
+- `AUTH_GOOGLE_SECRET`
+
+Set `AUTH_TRUST_HOST=true` if required by your hosting environment. Ensure the production Google OAuth callback URI uses the deployed domain.

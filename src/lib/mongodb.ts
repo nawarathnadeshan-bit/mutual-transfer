@@ -1,9 +1,8 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error("Please define MONGODB_URI in .env.local");
+if (process.env.MONGODB_URI?.startsWith("mongodb+srv://")) {
+  dns.setServers(["1.1.1.1", "8.8.8.8"]);
 }
 
 interface MongooseCache {
@@ -23,10 +22,15 @@ const cache = globalWithMongoose.mongooseCache ?? {
 globalWithMongoose.mongooseCache = cache;
 
 export async function connectToDatabase() {
+  const mongodbUri = process.env.MONGODB_URI;
+  if (!mongodbUri) {
+    throw new Error("Please define MONGODB_URI in .env.local");
+  }
+
   if (cache.conn) return cache.conn;
 
   if (!cache.promise) {
-    cache.promise = mongoose.connect(MONGODB_URI!);
+    cache.promise = mongoose.connect(mongodbUri);
   }
 
   cache.conn = await cache.promise;
